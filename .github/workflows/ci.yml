@@ -1,0 +1,37 @@
+name: chaos
+
+on:
+  push:
+  pull_request:
+  schedule:
+    - cron: "0 4 * * *"
+  workflow_dispatch:
+
+jobs:
+  chaos:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # Testcontainers builds the switch from this checkout and starts Postgres and Toxiproxy itself.
+      - name: Check out the system under test
+        uses: actions/checkout@v4
+        with:
+          repository: dobdaniel1/payment-switch-simulator
+          path: switch
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: maven
+
+      - name: Run the fault scenarios
+        run: mvn -B test -Dswitch.dir="$GITHUB_WORKSPACE/switch"
+
+      - name: Upload test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: chaos-reports
+          path: target/surefire-reports
