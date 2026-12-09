@@ -81,6 +81,7 @@ final class SwitchClient {
             HttpRequest request = HttpRequest.newBuilder(URI.create(baseUrl + path))
                     .timeout(timeout)
                     .header("Content-Type", "application/json")
+                    .header("Authorization", "Bearer " + ChaosTest.OPERATOR_KEY)
                     .method(method, publisher)
                     .build();
             HttpResponse<String> response = http.send(request, HttpResponse.BodyHandlers.ofString());

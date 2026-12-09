@@ -42,6 +42,8 @@ abstract class ChaosTest {
     static final String VISA = "4111111111111111";
 
     private static final Network NETWORK = Network.newNetwork();
+    static final String OPERATOR_KEY = "chaos-operator-key";
+
     private static final PostgreSQLContainer POSTGRES = new PostgreSQLContainer("postgres:17-alpine")
             .withDatabaseName("switch").withUsername("switch").withPassword("switch")
             .withNetwork(NETWORK).withNetworkAliases("postgres");
@@ -51,6 +53,7 @@ abstract class ChaosTest {
             .withNetwork(NETWORK).withNetworkAliases("switch")
             .withEnv("DATABASE_URL", "postgresql+psycopg://switch:switch@toxiproxy:8666/switch")
             .withEnv("PAN_HASH_KEY", "chaos-test-key")
+            .withEnv("OPERATOR_KEY", OPERATOR_KEY)
             .withExposedPorts(8000)
             .waitingFor(Wait.forHttp("/health").forStatusCode(200).withStartupTimeout(Duration.ofMinutes(3)));
 
