@@ -12,6 +12,7 @@ import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /** Every database reply is delayed. The switch must stay correct, only slower. */
@@ -21,6 +22,7 @@ class SlowDatabaseTest extends ChaosTest {
     private static final Duration PATIENT = Duration.ofSeconds(60);
 
     @Test
+    @DisplayName("Check that purchase, reversal and settlement stay correct on a slow database")
     void fullLifecycleStaysCorrect() throws IOException {
         DATABASE.toxics().latency("slow-database", ToxicDirection.DOWNSTREAM, DELAY_MS).setJitter(20);
 
@@ -43,6 +45,7 @@ class SlowDatabaseTest extends ChaosTest {
     }
 
     @Test
+    @DisplayName("Check that concurrent purchases on a slow database all complete")
     void concurrentPurchasesAllComplete() throws Exception {
         DATABASE.toxics().latency("slow-database", ToxicDirection.DOWNSTREAM, DELAY_MS);
         int count = 30;

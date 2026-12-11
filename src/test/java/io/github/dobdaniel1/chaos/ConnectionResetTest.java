@@ -15,6 +15,7 @@ import java.util.Map;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.function.Executable;
 
@@ -24,6 +25,7 @@ class ConnectionResetTest extends ChaosTest {
     private static final Duration PATIENT = Duration.ofSeconds(60);
 
     @Test
+    @DisplayName("Check that a purchase whose commit lands while its acknowledgement is lost is charged once on retry")
     void commitThatLandsWhileItsAcknowledgementIsLostIsNotChargedTwice() throws Exception {
         // Replies are held for 300 ms, so once the commit is visible in Postgres its acknowledgement
         // is still inside the proxy. Cutting then means the money moved but the switch never heard.
@@ -64,6 +66,7 @@ class ConnectionResetTest extends ChaosTest {
     }
 
     @Test
+    @DisplayName("Check that database connections cut at random points leave no partial records and the switch recovers")
     void cutsAtRandomPointsLeaveNoPartialRecordsAndTheSwitchRecovers() throws Exception {
         int purchases = 30;
         DATABASE.toxics().latency("slow-database", ToxicDirection.DOWNSTREAM, 100);

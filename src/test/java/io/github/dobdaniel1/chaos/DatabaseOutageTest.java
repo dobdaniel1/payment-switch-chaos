@@ -6,12 +6,14 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
 import java.time.Duration;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /** The database becomes unreachable, then comes back. */
 class DatabaseOutageTest extends ChaosTest {
 
     @Test
+    @DisplayName("Check that purchases fail fast while the database is down")
     void failsFastWhileTheDatabaseIsDown() throws IOException {
         DATABASE.disable();
         SwitchClient.Response r = direct.authorize(purchase("TERMDOWN", 10_000), Duration.ofSeconds(15));
@@ -20,6 +22,7 @@ class DatabaseOutageTest extends ChaosTest {
     }
 
     @Test
+    @DisplayName("Check that readiness reports a database outage")
     void readinessReportsTheOutage() throws IOException {
         DATABASE.disable();
         // Orchestrators route traffic by readiness; "ok" here sends terminals to a switch that cannot authorize.
@@ -31,6 +34,7 @@ class DatabaseOutageTest extends ChaosTest {
     }
 
     @Test
+    @DisplayName("Check that the switch recovers without a restart when the database comes back")
     void recoversWithoutARestart() throws Exception {
         DATABASE.disable();
         direct.authorize(purchase("TERMDOWN", 10_000), Duration.ofSeconds(15));

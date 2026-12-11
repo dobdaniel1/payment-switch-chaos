@@ -15,6 +15,7 @@ import java.util.Map;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -26,6 +27,7 @@ class TerminalReversalTest extends ChaosTest {
     private static final Duration PATIENT = Duration.ofSeconds(30);
 
     @Test
+    @DisplayName("Check that a terminal can reverse by STAN after a lost commit acknowledgement leaves the outcome unclear")
     void unclearOutcomeAfterALostCommitAcknowledgement() throws Exception {
         DATABASE.toxics().latency("slow-database", ToxicDirection.DOWNSTREAM, 300);
         Map<String, Object> request = purchase("TERMREV1", 61_000);
@@ -51,6 +53,7 @@ class TerminalReversalTest extends ChaosTest {
     }
 
     @Test
+    @DisplayName("Check that a reversal that overtakes its purchase is recorded and applied when the purchase arrives")
     void reversalThatOvertakesItsPurchase() throws Exception {
         // The purchase is held for 2 s on its way to the switch; the reversal goes straight through.
         TERMINAL_LINK.toxics().latency("slow-terminal-line", ToxicDirection.UPSTREAM, 2_000);
@@ -74,6 +77,7 @@ class TerminalReversalTest extends ChaosTest {
     }
 
     @Test
+    @DisplayName("Check that a purchase still running when the terminal gives up is reversed by its STAN")
     void terminalGivesUpWhileThePurchaseIsStillRunning() throws Exception {
         DATABASE.toxics().latency("slow-database", ToxicDirection.DOWNSTREAM, 200);
         Map<String, Object> request = purchase("TERMREV3", 83_000);

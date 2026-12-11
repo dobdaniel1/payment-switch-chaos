@@ -8,6 +8,7 @@ import java.time.Duration;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -28,6 +29,7 @@ class DatabaseStallTest extends ChaosTest {
     }
 
     @Test
+    @DisplayName("Check that a purchase is answered within the terminal timeout (5 s) while the database stalls")
     void answersWithinTheTerminalTimeout() throws IOException {
         DATABASE.toxics().timeout("stall", ToxicDirection.DOWNSTREAM, 0);
         SwitchClient.Response r = direct.authorize(purchase("TERMSTAL", 10_000), Duration.ofSeconds(20));
@@ -36,6 +38,7 @@ class DatabaseStallTest extends ChaosTest {
     }
 
     @Test
+    @DisplayName("Check that the health check keeps answering while purchases are stuck on a stalled database")
     void healthCheckStaysResponsiveWhileRequestsAreStuck() throws Exception {
         DATABASE.toxics().timeout("stall", ToxicDirection.DOWNSTREAM, 0);
         ExecutorService pool = Executors.newFixedThreadPool(60);

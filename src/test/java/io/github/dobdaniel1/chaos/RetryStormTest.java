@@ -14,6 +14,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.stream.Collectors;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /** A terminal that times out and retries several times, all in flight together, on a slow database. */
@@ -22,6 +23,7 @@ class RetryStormTest extends ChaosTest {
     private static final int COPIES = 10;
 
     @Test
+    @DisplayName("Check that 10 identical purchases in flight together on a slow database charge once")
     void identicalRequestsInFlightTogetherChargeOnce() throws Exception {
         // A slow database widens the window between the duplicate check and the insert.
         DATABASE.toxics().latency("slow-database", ToxicDirection.DOWNSTREAM, 200);

@@ -11,12 +11,14 @@ import java.io.IOException;
 import java.time.Duration;
 import java.util.List;
 import java.util.Map;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /** The switch processes a request but its answer never reaches the terminal, which retries. */
 class LostResponseTest extends ChaosTest {
 
     @Test
+    @DisplayName("Check that a purchase retried after a lost response is charged once and returned as a duplicate")
     void retriedPurchaseAfterALostResponseIsNotChargedTwice() throws IOException {
         Map<String, Object> request = purchase("TERMLOST", 125_000);
         TERMINAL_LINK.toxics().timeout("lose-responses", ToxicDirection.DOWNSTREAM, 0);
@@ -37,6 +39,7 @@ class LostResponseTest extends ChaosTest {
     }
 
     @Test
+    @DisplayName("Check that a reversal retried after a lost response is applied once")
     void retriedReversalAfterALostResponseIsSafe() throws IOException {
         Map<String, Object> request = purchase("TERMLOST", 80_000);
         String id = direct.authorize(request, NORMAL).id();
